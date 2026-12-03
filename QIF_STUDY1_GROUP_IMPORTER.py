@@ -9,6 +9,7 @@ dataframes for downstream reliability and sex-specific analyses.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
@@ -16,14 +17,11 @@ from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 import pandas as pd
 
 
-DEFAULT_STUDY1_ROOTS = {
-    "Legion": Path(r"C:\Users\filip\OneDrive\Griffith PhD Legion\Study 1"),
-    "Griffith": Path(
-        r"C:\Users\filip\OneDrive - Griffith University\Desktop\QIF\Study 1"
-    ),
-}
-
-DEFAULT_STUDY1_BASE = DEFAULT_STUDY1_ROOTS["Legion"]
+DEFAULT_STUDY1_BASE = Path(os.environ.get("QIF_STUDY1_ROOT", "."))
+# Legacy aliases retained for notebook compatibility, without private paths.
+DEFAULT_STUDY1_ROOTS = dict.fromkeys(
+    ("local", "Legion", "Griffith"), DEFAULT_STUDY1_BASE
+)
 
 VISITS = ("V1", "V2")
 
@@ -103,7 +101,7 @@ class Study1Paths:
 
 def get_study1_group_paths(
     *,
-    machine: Optional[str] = "Legion",
+    machine: Optional[str] = "local",
     study_root: Optional[str | Path] = None,
     import_output_dir: Optional[str | Path] = None,
     make_dirs: bool = True,
